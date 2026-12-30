@@ -9,13 +9,14 @@ on:
         options:
           - ubuntu-latest
           - ubuntu-24.04-arm
+          - ubuntu-slim
 permissions:
   contents: read
   pages: write
   id-token: write
 jobs:
   build:
-    runs-on: ${{ inputs.runner == 'ubuntu-24.04-arm' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: &runner ${{ (inputs.runner == 'ubuntu-24.04-arm' || inputs.runner == 'ubuntu-slim') && inputs.runner || 'ubuntu-latest' }}
     permissions:
       contents: read
       pages: read
@@ -34,7 +35,7 @@ jobs:
           path: dist
   deploy:
     needs: build
-    runs-on: ${{ inputs.runner == 'ubuntu-24.04-arm' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: *runner
     concurrency:
       group: pages
       cancel-in-progress: false
