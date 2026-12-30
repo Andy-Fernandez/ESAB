@@ -5,6 +5,7 @@ import {
   Banknote,
   CarFront,
   Check,
+  ChevronDown,
   ChevronLeft,
   CircleAlert,
   ClipboardCheck,
@@ -145,8 +146,12 @@ export function Editor({ order: o, services, change, step, go, saving }: Props) 
     setPicker(undefined)
     requestAnimationFrame(() => {
       const el = document.getElementById('line-' + line.id)
-      el?.scrollIntoView({ block: 'center' })
-      if (!s.description) el?.querySelector('input')?.focus({ preventScroll: true })
+      if (!(el instanceof HTMLDetailsElement)) return
+      const manual = !line.description.trim()
+      if (manual) el.open = true
+      const target = manual ? el.querySelector('input') : el.querySelector('summary')
+      target?.scrollIntoView({ block: 'center' })
+      target?.focus({ preventScroll: true })
     })
   }
   const reviewed = inventoryItems.filter((k) => o.inventory[k]).length
@@ -265,52 +270,68 @@ export function Editor({ order: o, services, change, step, go, saving }: Props) 
                     {!lines.length ? (
                       <p>Aún no hay conceptos en esta sección.</p>
                     ) : (
-                      lines.map((l) => (
-                        <div key={l.id} className="line" id={'line-' + l.id}>
-                          <Field
-                            label="Descripción"
-                            value={l.description}
-                            change={(description) => updateItem(l.id, { description })}
-                          />
-                          <div className="fields">
-                            <Field
-                              label="Cantidad"
-                              kind="decimal"
-                              value={l.quantity}
-                              change={(quantity) => updateItem(l.id, { quantity })}
-                            />
-                            <Field
-                              label="Precio unitario (Bs)"
-                              kind="decimal"
-                              value={l.price}
-                              change={(price) => updateItem(l.id, { price })}
-                            />
-                          </div>
-                          <div className="row line-end">
-                            <details>
-                              <summary>
-                                <LockKeyhole size={16} />
-                                Costo interno
-                              </summary>
+                      lines.map((l) => {
+                        const name = l.description.trim()
+                        const id = 'line-' + l.id
+                        const error = lineError(l)
+                        return (
+                          <details key={l.id} className="line" id={id}>
+                            <summary aria-describedby={error ? id + '-error' : undefined}>
+                              <span className="line-name">{name || 'Concepto sin nombre'}</span>
+                              <b>{money(lineAmount(l))}</b>
+                              <ChevronDown className="chev" size={18} aria-hidden="true" />
+                            </summary>
+                            <div className="line-body">
                               <Field
-                                label="Costo unitario (Bs)"
-                                kind="decimal"
-                                value={l.cost}
-                                change={(cost) => updateItem(l.id, { cost })}
+                                label="Descripción"
+                                value={l.description}
+                                change={(description) => updateItem(l.id, { description })}
                               />
-                            </details>
-                            <b>{money(lineAmount(l))}</b>
-                            <button
-                              className="icon danger"
-                              aria-label={'Eliminar ' + (l.description || 'concepto')}
-                              onClick={() => setRemoving(l)}
-                            >
-                              <Trash2 size={19} />
-                            </button>
-                          </div>
-                          {lineError(l) && <p className="error">{lineError(l)}</p>}
-                        </div>
-                      ))
+                              <div className="fields">
+                                <Field
+                                  label="Cantidad"
+                                  kind="decimal"
+                                  value={l.quantity}
+                                  change={(quantity) => updateItem(l.id, { quantity })}
+                                />
+                                <Field
+                                  label="Precio unitario (Bs)"
+                                  kind="decimal"
+                                  value={l.price}
+                                  change={(price) => updateItem(l.id, { price })}
+                                />
+                              </div>
+                              <div className="row line-end">
+                                <details>
+                                  <summary>
+                                    <LockKeyhole size={16} aria-hidden="true" />
+                                    Costo interno
+                                  </summary>
+                                  <Field
+                                    label="Costo unitario (Bs)"
+                                    kind="decimal"
+                                    value={l.cost}
+                                    change={(cost) => updateItem(l.id, { cost })}
+                                  />
+                                </details>
+                                <button
+                                  type="button"
+                                  className="icon danger"
+                                  aria-label={'Eliminar ' + (name || 'concepto')}
+                                  onClick={() => setRemoving(l)}
+                                >
+                                  <Trash2 size={19} />
+                                </button>
+                              </div>
+                              {error && (
+                                <p className="error" id={id + '-error'}>
+                                  {error}
+                                </p>
+                              )}
+                            </div>
+                          </details>
+                        )
+                      })
                     )}
                   </Section>
                 )

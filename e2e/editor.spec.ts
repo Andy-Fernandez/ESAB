@@ -27,9 +27,15 @@ test('respeta el precio acordado al modificar el catálogo y aplica el nuevo pre
   await page.getByLabel('Marca y modelo', { exact: true }).fill('Honda Civic')
   await section(page, 'Trabajos')
   await addDiagnostic(page)
+  const summaries = page.locator('.line > summary').filter({ hasText: 'Diagnóstico con escáner' })
   const prices = page.getByLabel('Precio unitario (Bs)', { exact: true })
+  await expect(summaries).toContainText('Bs 100,00')
+  await expect(prices).toBeHidden()
+  await summaries.press('Enter')
+  await expect(prices).toBeVisible()
   await expect(prices).toHaveValue('100')
   await prices.fill('89,90')
+  await expect(summaries).toContainText('Bs 89,90')
   await expect(page.getByRole('status')).toHaveText('Guardado en este dispositivo')
 
   await page.getByRole('link', { name: 'Servicios', exact: true }).click()
@@ -46,13 +52,53 @@ test('respeta el precio acordado al modificar el catálogo y aplica el nuevo pre
   await expect(order).toContainText('Bs 89,90')
   await order.click()
   await section(page, 'Trabajos')
-  await expect(prices).toHaveValue('89,90')
+  await expect(summaries).toContainText('Bs 89,90')
+  await expect(prices).toBeHidden()
   await addDiagnostic(page)
-  await expect(prices).toHaveCount(2)
-  await expect(prices.nth(0)).toHaveValue('89,90')
-  await expect(prices.nth(1)).toHaveValue('115,55')
+  await expect(summaries).toHaveText([/Bs 89,90/, /Bs 115,55/])
+  await summaries.first().click()
+  await expect(prices.first()).toHaveValue('89,90')
+  await expect(prices.last()).toBeHidden()
+  await summaries.last().click()
+  await expect(prices.last()).toHaveValue('115,55')
   await page.getByRole('link', { name: 'Órdenes', exact: true }).click()
   await expect(order).toContainText('Bs 205,45')
+})
+
+test('resume los trabajos de cada categoría y abre el concepto libre para editarlo', async ({ page }) => {
+  await page.getByRole('link', { name: /Abrir orden DEMO-02/ }).click()
+  await section(page, 'Trabajos')
+  const summaries = page.locator('.line > summary')
+  await expect(summaries).toHaveText([
+    /Cambio de pastillas.*Bs 120,00/,
+    /Rectificado de disco.*Bs 160,00/,
+    /Juego de pastillas.*Bs 240,00/,
+  ])
+  const openLine = page.locator('.line[open]')
+  await expect(openLine).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Agregar en Rectificadora' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Agregar concepto libre' }).click()
+  const description = openLine.getByLabel('Descripción', { exact: true })
+  await expect(description).toBeFocused()
+  await description.fill('Rectificado de superficie')
+  await openLine.getByLabel('Cantidad', { exact: true }).fill('2,5')
+  await openLine.getByLabel('Precio unitario (Bs)', { exact: true }).fill('40,20')
+  await openLine.locator('summary').filter({ hasText: 'Costo interno' }).click()
+  const cost = openLine.getByLabel('Costo unitario (Bs)', { exact: true })
+  await cost.fill('25,50')
+
+  const manualSummary = summaries.filter({ hasText: 'Rectificado de superficie' })
+  await expect(manualSummary).toContainText('Bs 100,50')
+  await manualSummary.click()
+  await expect(openLine).toHaveCount(0)
+  await manualSummary.click()
+  await expect(description).toHaveValue('Rectificado de superficie')
+  await expect(cost).toHaveValue('25,50')
+
+  await openLine.getByRole('button', { name: 'Eliminar Rectificado de superficie' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Quitar', exact: true }).click()
+  await expect(summaries).toHaveCount(3)
 })
 
 test('valida el anticipo, actualiza el saldo y descarga el PDF del cliente', async ({ page }) => {

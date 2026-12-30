@@ -726,7 +726,7 @@ summary::-webkit-details-marker {
 .chev {
   margin-left: auto;
 }
-details[open] .chev {
+details[open] > summary > .chev {
   transform: rotate(180deg);
 }
 .reveal {
@@ -856,14 +856,47 @@ dd {
 .foot-actions {
   margin: 5px 0;
 }
-.line {
-  display: grid;
-  gap: 13px;
-}
 .line + .line {
   border-top: 1px solid var(--line);
-  padding-top: 20px;
-  margin-top: 17px;
+}
+.line > summary {
+  min-height: 48px;
+  padding: 8px;
+  gap: 10px;
+  border-radius: 8px;
+}
+.line[open] > summary {
+  background: var(--bg);
+}
+.line > summary:active {
+  background: var(--line);
+}
+.line-name {
+  flex: 1;
+  font-weight: 580;
+  overflow-wrap: anywhere;
+}
+.line:not([open]) .line-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.line > summary b {
+  max-width: 55%;
+  text-align: right;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.line > summary .chev {
+  margin-left: 0;
+  color: var(--muted);
+}
+.line-body {
+  display: grid;
+  gap: 13px;
+  padding: 12px 8px 16px;
 }
 .line-end summary {
   font-size: 14px;
@@ -880,11 +913,8 @@ dd {
 .line-end {
   flex-wrap: wrap;
 }
-.line-end b {
-  margin-left: auto;
-}
 .line-end .icon {
-  margin-right: -9px;
+  margin-left: auto;
 }
 .service-row,
 .file-row {
@@ -1119,6 +1149,9 @@ iframe {
   }
   .service-row:hover svg {
     color: inherit;
+  }
+  .line > summary:hover:not(:active) {
+    background: var(--bg);
   }
 }
 @media (max-width: 1110px) {
