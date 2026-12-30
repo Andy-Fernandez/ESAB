@@ -1,0 +1,7 @@
+Te dictaré una orden de trabajo. Devuélveme un archivo descargable en el mismo formato de la plantilla, con una sola orden. Completa únicamente los datos que te diga. Deja en blanco lo desconocido, incluso fechas, precios, costos e inventario. Si un dato es ambiguo, pregúntame. Conserva los ceros iniciales del número de orden, celular y placa.
+
+Usa una fila por concepto. Las categorías son Reparaciones, Rectificadora y Repuestos. El precio de venta y el costo son unitarios en bolivianos. El inventario admite Sí, No, Daño o N/A. No añadas fórmulas ni calcules importes o totales. Mantén las notas privadas separadas de las observaciones para el cliente.
+
+En Excel, conserva las hojas, los encabezados y las fórmulas existentes. Rellena la columna C de Orden y las columnas B a F de Trabajos desde la fila 7. En CSV, conserva la cabecera, usa UTF-8, fechas AAAA-MM-DD y punto decimal. Pon los datos comunes solo en la primera fila de datos.
+
+A continuación te dicto la orden.

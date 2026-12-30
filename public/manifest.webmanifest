@@ -1,0 +1,16 @@
+{
+  "name":"ESAB App", "short_name":"ESAB", "lang":"es-BO",
+  "description":"Órdenes de trabajo del taller ESAB",
+  "start_url":"./","id":"./","scope":"./","display":"standalone",
+  "theme_color":"#121212","background_color":"#f6f7f9",
+  "icons":[
+    {"src":"icon-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"icon-512.png","type":"image/png","sizes":"512x512"},
+    {"src":"icon-512.png","type":"image/png","sizes":"512x512","purpose":"maskable"}
+  ],
+  "share_target":{
+    "action":"./recibir","method":"POST","enctype":"multipart/form-data",
+    "params":{"files":[{"name":"orden","accept":[".xlsx",".csv","text/csv","application/vnd.ms-excel","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"]}]}
+  },
+  "file_handlers":[{"action":"./","accept":{"text/csv":[".csv"],"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"]}}]
+}
