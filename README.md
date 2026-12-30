@@ -1,5 +1,7 @@
 # ESAB App
 
+**[Abrir ESAB App](https://andy-fernandez.github.io/ESAB/)**
+
 Aplicación instalable para crear órdenes de trabajo del taller ESAB desde el celular o la computadora. Calcula los importes en bolivianos y genera una copia para el cliente y otra para el taller. Funciona sin cuenta.
 
 ![Panel de órdenes de ejemplo en ESAB App](docs/ordenes.png)
@@ -81,8 +83,8 @@ Vitest comprueba cálculos, archivos y separación entre copias del PDF. Playwri
 
 ## Publicación manual en GitHub Pages
 
-El repositorio previsto es `Andy-Fernandez/ESAB` y la ruta del proyecto es `/ESAB/`. Vite usa una base relativa (`./`) para que los archivos, el manifiesto y el `service worker` se resuelvan dentro de esa ruta.
+El repositorio `Andy-Fernandez/ESAB` usa **GitHub Actions** como origen de Pages. Vite usa una base relativa (`./`) para que los archivos, el manifiesto y el `service worker` se resuelvan dentro de `/ESAB/`.
 
-Cuando se decida publicar, selecciona **GitHub Actions** como origen en **Settings → Pages** del repositorio. En **Actions**, ejecuta manualmente el flujo [pages.yml](.github/workflows/pages.yml) con **Run workflow**. El único disparador previsto es `workflow_dispatch`. Subir cambios por sí solo no publica el sitio.
+Para actualizar el sitio, sube los cambios a `main`, abre [Publicar ESAB en GitHub Pages](https://github.com/Andy-Fernandez/ESAB/actions/workflows/pages.yml) y selecciona **Run workflow** con la rama `main`. El [flujo](.github/workflows/pages.yml) ejecuta las pruebas, compila la aplicación y publica únicamente `dist/`. La publicación requiere ese paso manual después del push.
 
 Antes de publicar revisa los datos de contacto del taller y los ejemplos. Después de publicar comprueba desde `/ESAB/` la instalación, el logo del PDF y el uso sin conexión. Consulta también el [plan y los criterios de aceptación](PLAN-ESAB.md).
