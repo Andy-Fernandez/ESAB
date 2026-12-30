@@ -1,16 +1,38 @@
-type InstallPrompt = Event & { prompt(): Promise<unknown> }
+type InstallPrompt = Event & { prompt(): Promise<unknown>; userChoice: Promise<unknown> }
+const installUpdates = new EventTarget()
 let installEvent: InstallPrompt | undefined
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault()
-  installEvent = e as InstallPrompt
+
+function setInstallEvent(prompt?: InstallPrompt) {
+  installEvent = prompt
+  installUpdates.dispatchEvent(new Event('change'))
+}
+
+window.addEventListener('beforeinstallprompt', (event) => {
+  // Chrome también puede sugerir la instalación por su cuenta en Android.
+  const prompt = event as InstallPrompt
+  setInstallEvent(prompt)
+  const clearPrompt = () => {
+    if (installEvent === prompt) setInstallEvent()
+  }
+  void prompt.userChoice.then(clearPrompt, clearPrompt)
 })
+window.addEventListener('appinstalled', () => setInstallEvent())
+
 export const installed = () =>
   matchMedia('(display-mode: standalone)').matches ||
-  (navigator as Navigator & { standalone?: boolean }).standalone
+  (navigator as Navigator & { standalone?: boolean }).standalone === true
+export const canInstall = () => installEvent !== undefined
+
+export function subscribeToInstall(listener: () => void) {
+  installUpdates.addEventListener('change', listener)
+  return () => installUpdates.removeEventListener('change', listener)
+}
+
 export async function install() {
-  if (!installEvent) return false
-  await installEvent.prompt()
-  installEvent = undefined
+  const prompt = installEvent
+  if (!prompt) return false
+  setInstallEvent()
+  await prompt.prompt()
   return true
 }
 

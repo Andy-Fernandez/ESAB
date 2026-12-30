@@ -46,7 +46,7 @@ Cada teléfono conserva una copia independiente. Para devolver los cambios, vuel
 
 La dirección y los teléfonos del taller forman parte de los datos públicos de ESAB. Las órdenes, el catálogo editado y el contador se guardan en IndexedDB en el navegador de ese dispositivo. La aplicación procesa los archivos localmente. Quien tenga acceso al mismo perfil del navegador puede abrir las órdenes. Al compartir archivos por WhatsApp o dictar datos a ChatGPT estás entregando esa información a otro servicio.
 
-Pulsa **Instalar app** para ver las opciones disponibles en tu equipo. La aplicación guarda sus recursos en caché tras la primera carga completa. Antes de trabajar sin internet, abre la app con conexión y comprueba que puedes volver a abrirla en modo avión. El envío por WhatsApp requiere conexión.
+En Android, abre ESAB en Chrome, pulsa **Instalar app** y confirma en el navegador. En iPhone y iPad, pulsa **Cómo instalar** para ver los pasos en Safari. La aplicación guarda sus recursos en caché tras la primera carga completa. Antes de trabajar sin internet, abre la app con conexión y comprueba que puedes volver a abrirla en modo avión. El envío por WhatsApp requiere conexión.
 
 **Haz una copia de cada orden importante en Excel o CSV.** Borrar los datos del sitio, perder el teléfono o usar navegación privada puede dejarte sin los borradores. Cada exportación contiene una orden. El catálogo completo permanece en el dispositivo. Si usas varios teléfonos, acuerda prefijos para los números de orden y evita duplicados.
 

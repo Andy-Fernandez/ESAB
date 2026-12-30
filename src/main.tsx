@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowUpRight,
@@ -32,7 +32,7 @@ import {
   saveOrder,
   saveServices,
 } from './storage'
-import { installed, install, receiveFiles } from './platform'
+import { canInstall, install, installed, receiveFiles, subscribeToInstall } from './platform'
 import { dateLabel, Modal, Confirm, plain, SearchBar } from './Common'
 import { ImportModal, Templates } from './Exchange'
 import { Catalog } from './Services'
@@ -56,8 +56,10 @@ function App() {
   const [saveState, setSaveState] = useState('Guardado en este dispositivo')
   const [failure, setFailure] = useState('')
   const [installHelp, setInstallHelp] = useState(false)
+  const canPromptInstall = useSyncExternalStore(subscribeToInstall, canInstall)
+  const [installing, setInstalling] = useState(false)
   const [help, setHelp] = useState(false)
-  const [isInstalled, setIsInstalled] = useState(installed())
+  const [isInstalled, setIsInstalled] = useState(installed)
   const [dialog, setDialog] = useState<{ source?: File | string; key: number }>()
   const receipt = useRef(0)
   function openImport(source?: File | string) {
@@ -87,7 +89,10 @@ function App() {
       window.scrollTo(0, 0)
     }
     const outage = () => setFailure('El modo sin conexión no está disponible. Mantén el acceso a internet.')
-    const done = () => setIsInstalled(true)
+    const done = () => {
+      setIsInstalled(true)
+      setInstallHelp(false)
+    }
     window.addEventListener('hashchange', sync)
     window.addEventListener('offline-unavailable', outage)
     window.addEventListener('appinstalled', done)
@@ -116,6 +121,12 @@ function App() {
   useEffect(() => {
     document.title = (order ? 'Orden ' + order.number : nav[active]) + ' · ESAB App'
   }, [active, order?.number])
+  async function requestInstall() {
+    setInstalling(true)
+    const prompted = await install().catch(() => false)
+    setInstalling(false)
+    setInstallHelp(!prompted)
+  }
   function write(o: Order) {
     const seq = ++lastSave.current
     const updated = { ...o, updatedAt: Date.now() }
@@ -206,14 +217,9 @@ function App() {
           </nav>
           <div className="tools">
             {!isInstalled && (
-              <button
-                className="install"
-                onClick={async () => {
-                  if (!(await install().catch(() => false))) setInstallHelp(true)
-                }}
-              >
+              <button className="install" disabled={installing} onClick={requestInstall}>
                 <Download size={18} />
-                Instalar app
+                {canPromptInstall || installing ? 'Instalar app' : 'Cómo instalar'}
               </button>
             )}
             <button className="icon" aria-label="Ayuda y datos del taller" onClick={() => setHelp(true)}>
@@ -448,10 +454,16 @@ function App() {
               <Smartphone />
               Android
             </h3>
-            <p>
-              En Chrome, abre el menú de tres puntos y pulsa «Añadir a pantalla de inicio» o «Instalar
-              aplicación».
-            </p>
+            {canPromptInstall || installing ? (
+              <button className="primary" disabled={installing} onClick={requestInstall}>
+                <Download size={18} /> Instalar app
+              </button>
+            ) : (
+              <p>
+                Abre esta página en una pestaña normal de Chrome. En el menú de tres puntos, toca «Añadir a
+                pantalla de inicio» y elige «Instalar».
+              </p>
+            )}
             <h3>
               <Share2 />
               iPhone o iPad
