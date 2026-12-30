@@ -1,6 +1,6 @@
 # ESAB App
 
-**[Abrir ESAB App](https://andy-fernandez.github.io/ESAB/)**
+**[Abrir ESAB App](https://esab-taller.vercel.app/)** · [Código QR para el celular](docs/ESAB-QR.png)
 
 Aplicación instalable para crear órdenes de trabajo del taller ESAB desde el celular o la computadora. Calcula los importes en bolivianos y genera una copia para el cliente y otra para el taller. Funciona sin cuenta.
 
@@ -81,7 +81,13 @@ npm run test:e2e
 
 Vitest comprueba cálculos, archivos y separación entre copias del PDF. Playwright usa la compilación de `dist/` y levanta una vista previa en el puerto 4184. Para comprobar el menú nativo de WhatsApp, usa dos teléfonos y una orden de ejemplo.
 
-## Publicación manual en GitHub Pages
+## Publicación en Vercel
+
+El sitio principal es [esab-taller.vercel.app](https://esab-taller.vercel.app/). El proyecto `esab-taller` recibe únicamente la carpeta compilada `dist/`. El despliegue es manual e independiente de los cambios en GitHub. Para actualizarlo, ejecuta las pruebas y la compilación, y publica el contenido de `dist/` en el mismo proyecto de Vercel.
+
+Usa siempre la misma dirección para recuperar tus órdenes. Para trasladar un borrador desde otra dirección, expórtalo en Excel e impórtalo en el sitio principal.
+
+## Publicación alternativa en GitHub Pages
 
 El repositorio `Andy-Fernandez/ESAB` usa **GitHub Actions** como origen de Pages. Vite usa una base relativa (`./`) para que los archivos, el manifiesto y el `service worker` se resuelvan dentro de `/ESAB/`.
 
