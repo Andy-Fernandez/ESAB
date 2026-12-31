@@ -860,10 +860,14 @@ dd {
   border-top: 1px solid var(--line);
 }
 .line > summary {
-  min-height: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(55%) auto;
+  min-height: 3.75rem;
   padding: 8px;
-  gap: 10px;
+  gap: 16px;
   border-radius: 8px;
+  font-size: 1.125rem;
+  line-height: 1.4;
 }
 .line[open] > summary {
   background: var(--bg);
@@ -872,8 +876,7 @@ dd {
   background: var(--line);
 }
 .line-name {
-  flex: 1;
-  font-weight: 580;
+  font-weight: 460;
   overflow-wrap: anywhere;
 }
 .line:not([open]) .line-name {
@@ -882,16 +885,15 @@ dd {
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
-.line > summary b {
-  max-width: 55%;
-  text-align: right;
-  font-weight: 640;
+.line-amount {
+  text-align: end;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 .line > summary .chev {
   margin-left: 0;
-  color: var(--muted);
+  color: var(--ink);
 }
 .line-body {
   display: grid;
@@ -1498,6 +1500,11 @@ iframe {
   .service-row {
     font-size: 15px;
     gap: 9px;
+  }
+  .line > summary {
+    min-height: 3rem;
+    gap: 8px;
+    font-size: 1rem;
   }
   .line-end {
     gap: 5px;

@@ -278,8 +278,8 @@ export function Editor({ order: o, services, change, step, go, saving }: Props) 
                           <details key={l.id} className="line" id={id}>
                             <summary aria-describedby={error ? id + '-error' : undefined}>
                               <span className="line-name">{name || 'Concepto sin nombre'}</span>
-                              <b>{money(lineAmount(l))}</b>
-                              <ChevronDown className="chev" size={18} aria-hidden="true" />
+                              <b className="line-amount">{money(lineAmount(l))}</b>
+                              <ChevronDown className="chev" size={24} aria-hidden="true" />
                             </summary>
                             <div className="line-body">
                               <Field
